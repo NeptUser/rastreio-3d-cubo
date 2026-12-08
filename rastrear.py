@@ -64,6 +64,8 @@ def main():
             tecla = cv2.waitKey(1) & 0xFF
             if tecla == ord('c'):
                 painel.historico.clear()
+            elif tecla == ord('m'):
+                painel.espelhar = not painel.espelhar
             elif tecla in (ord('q'), 27) or cv2.getWindowProperty(painel.titulo, cv2.WND_PROP_VISIBLE) < 1:
                 break
         else:

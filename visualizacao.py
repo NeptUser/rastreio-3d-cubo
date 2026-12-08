@@ -26,6 +26,7 @@ class Painel:
         self.historico = deque(maxlen=2000)     # (t, posição ou None)
         self.alcance = 1.0
         self.mouse = None
+        self.espelhar = C.ESPELHAR
 
     def abrir(self):
         cv2.namedWindow(self.titulo, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
@@ -45,10 +46,14 @@ class Painel:
             self.zoom *= 1.1 if cv2.getMouseWheelDelta(flags) > 0 else 1 / 1.1
 
     # ---------- imagens das câmeras ----------
-    @staticmethod
-    def anotar(img, rastreador, pose, estimador, lado):
-        img = img.copy()
+    def anotar(self, img, rastreador, pose, estimador, lado):
+        # espelha a imagem antes de desenhar, para o texto não sair invertido;
+        # os pontos calculados na imagem original passam por m()
+        w = img.shape[1]
+        img = cv2.flip(img, 1) if self.espelhar else img.copy()
+        m = (lambda q: np.column_stack([w - 1 - q[:, 0], q[:, 1]])) if self.espelhar else (lambda q: q)
         for i, q in rastreador.tags.items():
+            q = m(q)
             fluxo = rastreador.idade[i] > 0
             cv2.polylines(img, [np.round(q).astype(np.int32)], True, (0, 165, 255) if fluxo else (0, 255, 0), 2)
             cv2.circle(img, _p(q[0]), 4, (0, 0, 255), -1)
@@ -56,7 +61,7 @@ class Painel:
                         FONTE, 0.45, (255, 0, 255), 1, cv2.LINE_AA)
         if pose:
             a = C.LADO_CUBO
-            o = estimador.projetar(np.vstack([np.zeros(3), np.eye(3) * a]) @ pose.R.T + pose.t, lado)
+            o = m(estimador.projetar(np.vstack([np.zeros(3), np.eye(3) * a]) @ pose.R.T + pose.t, lado))
             for k in range(3):
                 cv2.arrowedLine(img, _p(o[0]), _p(o[k + 1]), EIXOS[k], 2, cv2.LINE_AA, tipLength=0.15)
         cv2.putText(img, 'esquerda' if lado == 0 else 'direita', (10, 22), FONTE, 0.6, (255, 255, 0), 2)
@@ -65,7 +70,7 @@ class Painel:
     # ---------- gráfico 3D ----------
     def _proj(self, X):
         """Câmera virtual orbitando a cena. No gráfico: x à direita, y para cima, z = profundidade."""
-        P = np.atleast_2d(X) * [1, -1, 1] - [0, 0, self.alcance / 2]
+        P = np.atleast_2d(X) * [-1 if self.espelhar else 1, -1, 1] - [0, 0, self.alcance / 2]
         ca, sa, ce, se = np.cos(self.az), np.sin(self.az), np.cos(self.el), np.sin(self.el)
         P = P @ np.array([[ca, 0, sa], [0, 1, 0], [-sa, 0, ca]]).T
         P = P @ np.array([[1, 0, 0], [0, ce, se], [0, -se, ce]]).T
@@ -115,7 +120,7 @@ class Painel:
             for _, i, p in sorted(faces, key=lambda f: -f[0]):      # de trás para a frente
                 cv2.fillConvexPoly(img, p, COR_FACE[i], cv2.LINE_AA)
                 cv2.polylines(img, [p], True, (255, 255, 255), 1, cv2.LINE_AA)
-        cv2.putText(img, 'arraste: girar | roda: zoom | c: limpar | q: sair', (10, ALT - 10), FONTE, 0.42,
+        cv2.putText(img, 'arraste: girar | roda: zoom | m: espelhar | c: limpar | q: sair', (10, ALT - 10), FONTE, 0.42,
                     (150, 150, 150), 1, cv2.LINE_AA)
         return img
 
@@ -169,5 +174,7 @@ class Painel:
                             (8, ALT - 31), FONTE, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
                 cv2.putText(img, 'Uma camera se mexeu? Fixe as duas e calibre de novo.', (8, ALT - 10), FONTE, 0.5,
                             (255, 255, 255), 1, cv2.LINE_AA)
+        if self.espelhar:       # como num espelho, a câmera da esquerda fica do lado direito da tela
+            cams = cams[::-1]
         g3d = self.grafico_3d(pose, estimador.cal['T'], estimador.cal['R'])
         return np.vstack([np.hstack(cams), np.hstack([g3d, self.curvas(pose, fps, dt)])])

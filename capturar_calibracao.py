@@ -56,10 +56,10 @@ def main():
                 for img, pts in ((ve, s[:m]), (vd, s[m:])):
                     for x, y in pts.astype(int):
                         cv2.circle(img, (int(x), int(y)), 1, (0, 200, 255), -1)
-            vis = np.hstack([ve, vd])
+            vis = np.hstack([cv2.flip(vd, 1), cv2.flip(ve, 1)]) if C.ESPELHAR else np.hstack([ve, vd])
             cv2.putText(vis, f'{len(salvos)} pares (meta: 25+) | {msg} | q = sair', (10, 25),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
-            cv2.imshow('Captura (esquerda | direita)', vis)
+            cv2.imshow('Captura', vis)
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break
         else:
