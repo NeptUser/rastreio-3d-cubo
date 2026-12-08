@@ -26,7 +26,7 @@ Nenhuma etapa usa aprendizado de máquina. O módulo `cv2.aruco` serve só como 
 
 ### 1. Calibração
 
-São capturados pares de imagens do tabuleiro (9×6 cantos internos). Estimam-se $K$ e a distorção de cada câmera e, com eles fixos, $R$ e $T$ entre as câmeras. A retificação deixa as linhas epipolares horizontais. A qualidade é verificada pelo RMS de reprojeção e pela diferença $|v_{esq} - v_{dir}|$ após a retificação.
+São capturados pares de imagens do tabuleiro (9×6 cantos internos). Primeiro estimam-se $K$ e a distorção de cada câmera. Depois, a calibração estéreo estima $R$ e $T$ entre as câmeras refinando também os intrínsecos: com eles fixos, o erro epipolar nas webcams reais foi de 2,07 px; refinando, caiu para 0,24 px. A retificação deixa as linhas epipolares horizontais. A qualidade é verificada pelo RMS de reprojeção e pela diferença $|v_{esq} - v_{dir}|$ após a retificação.
 
 ### 2. Detecção e identificação das faces
 
@@ -79,8 +79,8 @@ Sem câmeras, `python rastrear.py --simular` mostra o sistema em uma cena sinté
 
 | Cenário | Erro de posição (mediana / p95) | Erro de rotação (mediana / p95) |
 |---|---|---|
-| Câmeras sincronizadas | 0,49 / 0,89 mm | 0,12° / 0,61° |
-| Defasagem de 15 ms, sem compensação | 4,78 / 8,77 mm | 0,52° / 2,28° |
-| Defasagem de 15 ms, com compensação | 0,51 / 0,89 mm | 0,12° / 0,68° |
+| Câmeras sincronizadas | 0,23 / 0,76 mm | 0,12° / 0,61° |
+| Defasagem de 15 ms, sem compensação | 4,73 / 9,04 mm | 0,51° / 2,24° |
+| Defasagem de 15 ms, com compensação | 0,23 / 0,77 mm | 0,12° / 0,67° |
 
-O processamento leva cerca de 18 ms por par, sem contar o desenho da tela. A simulação inclui distorção de lente e ruído, mas não borrão de movimento, oclusão por mãos nem erros de impressão e montagem. Com câmeras reais, espera-se erro maior.
+O processamento leva de 18 a 25 ms por par, sem contar o desenho da tela. A simulação inclui distorção de lente e ruído, mas não borrão de movimento, oclusão por mãos nem erros de impressão e montagem. Com câmeras reais, espera-se erro maior.

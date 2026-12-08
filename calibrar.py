@@ -58,10 +58,12 @@ def calibrar(pares):
     rms_e, Ke, De, _ = individual(pts_e)
     rms_d, Kd, Dd, _ = individual(pts_d)
 
+    # Os intrínsecos individuais servem só de ponto de partida e são refinados junto
+    # com R e T: fixá-los deixava erros de até 5 px na restrição epipolar com webcams reais.
     rms, Ke, De, Kd, Dd, R, T, E, F = cv2.stereoCalibrate(
         [objp] * len(pts_e), pts_e, pts_d, Ke, De, Kd, Dd, tam,
-        criteria=(cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 100, 1e-6),
-        flags=cv2.CALIB_FIX_INTRINSIC)
+        criteria=(cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 200, 1e-7),
+        flags=cv2.CALIB_USE_INTRINSIC_GUESS | cv2.CALIB_FIX_K3)
     T = T.ravel()
     if T[0] > 0:
         raise SystemExit('As câmeras estão trocadas: inverta CAM_ESQ e CAM_DIR em config.py (ou rode escolher_cameras.py), apague a pasta de pares e capture de novo.')
