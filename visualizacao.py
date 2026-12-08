@@ -162,5 +162,12 @@ class Painel:
     def montar(self, imgs, rastreadores, pose, estimador, t, fps, dt):
         self.historico.append((t, None if pose is None else pose.t))
         cams = [self.anotar(imgs[l], rastreadores[l], pose, estimador, l) for l in (0, 1)]
+        if estimador.desalinho > 3:
+            for img in cams:
+                cv2.rectangle(img, (0, ALT - 52), (LARG, ALT), (0, 0, 160), -1)
+                cv2.putText(img, f'Calibracao nao confere ({estimador.desalinho:.0f} px fora da linha epipolar).',
+                            (8, ALT - 31), FONTE, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+                cv2.putText(img, 'Uma camera se mexeu? Fixe as duas e calibre de novo.', (8, ALT - 10), FONTE, 0.5,
+                            (255, 255, 255), 1, cv2.LINE_AA)
         g3d = self.grafico_3d(pose, estimador.cal['T'], estimador.cal['R'])
         return np.vstack([np.hstack(cams), np.hstack([g3d, self.curvas(pose, fps, dt)])])

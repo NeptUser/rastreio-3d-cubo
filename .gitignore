@@ -1,2 +1,4 @@
 __pycache__/
 .venv/
+pares_calibracao_antigo/
+calibracao_antiga.npz

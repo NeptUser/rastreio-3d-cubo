@@ -13,10 +13,12 @@ import config as C
 
 class Camera:
     def __init__(self, indice):
+        if indice is None:
+            raise RuntimeError('Câmeras não definidas: rode `python escolher_cameras.py`.')
         self.cap = cv2.VideoCapture(indice, cv2.CAP_V4L2)
         if not self.cap.isOpened():
             raise RuntimeError(f'Não foi possível abrir a câmera {indice}. '
-                               'Confira CAM_ESQ/CAM_DIR em config.py e `ls /dev/video*`.')
+                               'A câmera está conectada? Rode `python escolher_cameras.py` para ver as disponíveis.')
         # MJPG: duas câmeras sem compressão costumam estourar a banda do USB
         self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
         self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, C.RESOLUCAO[0])

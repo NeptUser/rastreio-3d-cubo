@@ -64,7 +64,7 @@ def calibrar(pares):
         flags=cv2.CALIB_FIX_INTRINSIC)
     T = T.ravel()
     if T[0] > 0:
-        raise SystemExit('As câmeras estão trocadas: inverta CAM_ESQ e CAM_DIR em config.py e capture de novo.')
+        raise SystemExit('As câmeras estão trocadas: inverta CAM_ESQ e CAM_DIR em config.py (ou rode escolher_cameras.py), apague a pasta de pares e capture de novo.')
     if abs(T[0]) < 2 * abs(T[1]):
         raise SystemExit('As câmeras devem ficar lado a lado na horizontal.')
     R1, R2, P1, P2, Q, _, _ = cv2.stereoRectify(Ke, De, Kd, Dd, tam, R, T.reshape(3, 1),

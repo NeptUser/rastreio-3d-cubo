@@ -42,6 +42,7 @@ class EstimadorPose:
         self.f, self.cx, self.cy = P1[0, 0], P1[0, 2], P1[1, 2]
         self.B = -P2[0, 3] / P2[0, 0]
         self.anterior = None        # (R, t) no referencial retificado
+        self.desalinho = 0.0        # |v_esq - v_dir| típico (px); grande = câmeras se mexeram
 
     def _retificar(self, tags, lado):
         c = self.cal
@@ -113,6 +114,10 @@ class EstimadorPose:
 
     def estimar(self, tags_e, tags_d):
         e, d = self._retificar(tags_e, 0), self._retificar(tags_d, 1)
+        comuns = [i for i in e if i in d]
+        if comuns:
+            v = np.median(np.concatenate([np.abs(e[i][:, 1] - d[i][:, 1]) for i in comuns]))
+            self.desalinho = 0.8 * self.desalinho + 0.2 * v
         if not e and not d:
             self.anterior = None
             return None

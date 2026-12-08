@@ -64,7 +64,7 @@ Requer Python 3 com `opencv-python`, `numpy` e `matplotlib`.
 
 1. `python gerar_impressos.py` gera `tabuleiro_calibracao.pdf` e `cubo_aruco.pdf`. Imprimir em A4, em 100%, sem "ajustar à página". Colar o tabuleiro em uma superfície rígida e plana.
 2. Medir o que foi impresso e corrigir `TAM_QUADRADO`, `LADO_CUBO` e `LADO_TAG` em `config.py`.
-3. Fixar as câmeras lado a lado, quase paralelas, a cerca de 10 cm uma da outra, e ajustar `CAM_ESQ` e `CAM_DIR` em `config.py`.
+3. Fixar as câmeras lado a lado, quase paralelas, a cerca de 10 cm uma da outra, e rodar `python escolher_cameras.py`. Ele mostra todas as câmeras conectadas e grava em `config.py` qual é a esquerda e qual é a direita. Elas são gravadas pelo número de série, então trocar a porta USB não as inverte.
 4. `python capturar_calibracao.py`: mostrar o tabuleiro em 25 ou mais poses, variando distância, inclinação e região da imagem. O par é salvo sozinho quando o tabuleiro está parado.
 5. `python calibrar.py`: conferir se o baseline bate com a régua e se o RMS fica abaixo de 1 px (idealmente 0,5 px).
 6. `python rastrear.py`, ou `python rastrear.py --csv trajetoria.csv` para gravar a trajetória.
