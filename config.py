@@ -5,8 +5,8 @@ import numpy as np
 # --- Câmeras: escolha com `python escolher_cameras.py`, que preenche as duas linhas abaixo ---
 # Aceita um caminho (/dev/v4l/by-id/..., /dev/video2) ou um índice inteiro.
 # "Esquerda" e "direita" são do ponto de vista das câmeras.
-CAM_ESQ = '/dev/v4l/by-id/usb-046d_0825_58D9E290-video-index0'
-CAM_DIR = '/dev/v4l/by-id/usb-Kingcome_480p_VGA_Camera_0x0001-video-index0'
+CAM_ESQ = '/dev/v4l/by-id/usb-Microsoft_Microsoft®_LifeCam_Cinema_TM_-video-index0'
+CAM_DIR = '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:1:1.0-video-index0'
 ESPELHAR = True             # só na tela, como um espelho (tecla m alterna); não afeta o cálculo
 RESOLUCAO = (640, 480)      # a calibração só vale para a resolução em que foi feita
 FPS = 30
