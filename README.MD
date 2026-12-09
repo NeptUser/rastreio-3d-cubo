@@ -1,4 +1,4 @@
-# Projeto Final - Visão Robótica
+# Projeto Final - Visão Robótica [READMENÃO REVISADO]
 
 Discente: Pedro Felipe Costa de Albuquerque
 
